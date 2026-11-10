@@ -1,1 +1,2 @@
-export { default } from '@/features/groups/presentation/RequestsScreen';
+import { Redirect } from 'expo-router';
+export default function RequestsRedirect() { return <Redirect href="/(tabs)/history" />; }

@@ -9,6 +9,7 @@ import { getErrorMessage } from '@/services/apiError';
 import { colors } from '@/constants/colors';
 import { authStyles } from '@/features/auth/presentation/authStyles';
 import { googleServerClientId } from '@/features/auth/domain/google';
+import { getGoogleLoginMessage } from '@/features/auth/domain/messages';
 
 export function GoogleAuthSection({ compact = false, disabled = false, onBusyChange }: { compact?: boolean; disabled?: boolean; onBusyChange?: (busy: boolean) => void }) {
   const { loginWithGoogle } = useAuth();
@@ -33,7 +34,7 @@ export function GoogleAuthSection({ compact = false, disabled = false, onBusyCha
       : <Text style={authStyles.footnote}>Đăng nhập Google chưa được bật: máy chủ chưa cấu hình Google.</Text>}
     {!!unavailable && <Text style={ui.notice}>{unavailable}</Text>}
     {busy && <ActivityIndicator color={colors.primary} />}
-    {!!error && <Text accessibilityRole="alert" style={ui.error}>{getErrorMessage(error)}</Text>}
+    {!!error && <Text accessibilityRole="alert" style={ui.error}>{getGoogleLoginMessage(error)}</Text>}
     {!compact && <Text style={authStyles.body}>Dùng email Google cá nhân đã có trong danh sách của phòng đào tạo. Tài khoản @fpt.edu.vn không được hỗ trợ cho đăng nhập sinh viên.</Text>}
   </View>;
 }

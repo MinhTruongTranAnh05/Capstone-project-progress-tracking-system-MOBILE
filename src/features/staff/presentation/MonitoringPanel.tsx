@@ -4,6 +4,7 @@ import { Button, Card, Empty, SectionHeading, ui } from '@/core/ui/primitives';
 import { colors } from '@/constants/colors';
 import { getErrorMessage } from '@/services/apiError';
 import { staffApi } from '../data/staffApi';
+import { roomStaffApi } from '../data/roomStaffApi';
 import { exportReport } from '../data/reportExport';
 import { useStaff } from './StaffContext';
 import { LoadState, Stat, useStaffAction } from './controls';
@@ -11,7 +12,7 @@ import { LoadState, Stat, useStaffAction } from './controls';
 export function MonitoringPanel() {
   const f = useStaff();
   const action = useStaffAction();
-  const stats = useQuery({ queryKey: [...f.key, 'statistics', f.semester], queryFn: ({ signal }) => staffApi.statistics(f.semester, undefined, signal), enabled: !!f.semester });
+  const stats = useQuery({ queryKey: [...f.key, 'roomStatistics', f.semester], queryFn: ({ signal }) => roomStaffApi.statistics(f.semester, signal), enabled: !!f.semester });
   const accounts = useQuery({ queryKey: [...f.key, 'users', 'count'], queryFn: ({ signal }) => staffApi.users({ size: 1 }, signal) });
   const roleCounts = useQueries({ queries: (['STUDENT', 'LECTURER', 'ADMIN'] as const).map(role => ({ queryKey: [...f.key, 'users', 'count', role], queryFn: ({ signal }: { signal: AbortSignal }) => staffApi.users({ role, size: 1 }, signal) })) });
   const exportCheck = useQuery({ queryKey: [...f.key, 'exportCheck', f.semester], queryFn: () => staffApi.exportCheck(f.semester), enabled: false });
@@ -23,11 +24,11 @@ export function MonitoringPanel() {
     {!f.semester ? <Empty text="Chưa có học kỳ. Tạo học kỳ tại mục Quản lý học kỳ." /> : <LoadState pending={stats.isPending} error={stats.error} retry={() => void stats.refetch()}>
       {stats.data && <><View style={ui.row}>
         {([
-          ['Tổng số nhóm đồ án', stats.data.total.totalGroups], ['Sinh viên', stats.data.total.totalStudents], ['Đã có nhóm', stats.data.total.withGroup], ['Chưa có nhóm', stats.data.total.withoutGroup],
-          ['Chưa đủ điều kiện', stats.data.total.ineligible], ['Nhóm dưới 3 thành viên', stats.data.total.groupsUnderMinimum], ['Nhóm đã khóa', stats.data.total.lockedGroups], ['Nhóm đã chốt', stats.data.total.finalizedGroups],
+          ['Tổng số nhóm đồ án', stats.data.total.groups], ['Sinh viên', stats.data.total.totalStudents], ['Đã có nhóm', stats.data.total.withGroup], ['Chưa có nhóm', stats.data.total.withoutGroup],
+          ['Chưa đủ điều kiện', stats.data.total.ineligible], ['Phòng dưới sĩ số tối thiểu', stats.data.total.roomsBelowMinimum], ['Phòng đã khóa', stats.data.total.roomsByStatus.LOCKED ?? 0], ['Nhóm đã chốt', stats.data.total.groups],
         ] as const).map(([label, value]) => <Stat key={label} label={label} value={value} />)}
-      </View><Card><SectionHeading title="Thống kê sĩ số nhóm đồ án (3 - 5 người)" /><Distribution label="Nhóm đạt chuẩn sĩ số (3 - 5 người)" count={[3, 4, 5].reduce((sum, size) => sum + (stats.data!.total.groupsBySize?.[size] ?? 0), 0)} total={stats.data.total.totalGroups} /><Distribution label="Nhóm chưa đạt chuẩn (< 3 hoặc > 5)" count={stats.data.total.totalGroups - [3, 4, 5].reduce((sum, size) => sum + (stats.data!.total.groupsBySize?.[size] ?? 0), 0)} total={stats.data.total.totalGroups} />{Object.entries(stats.data.total.groupsBySize ?? {}).map(([size, count]) => <Distribution key={size} label={`${size} thành viên`} count={count} total={stats.data!.total.totalGroups} />)}</Card>
-      <Card><SectionHeading title="Thống kê theo ngành & môn học" />{stats.data.scopes.map(scope => <View key={scope.scopeId} style={ui.inset}><Text style={ui.strong}>{scope.subjectCode} · {scope.majorName}</Text><Text style={ui.text}>{scope.counts.totalStudents} sinh viên · {scope.counts.totalGroups} nhóm · {scope.counts.withoutGroup} chưa có nhóm</Text><Text style={ui.text}>{scope.phase}</Text></View>)}</Card></>}
+      </View><Card><SectionHeading title="Thống kê sĩ số Phòng" />{Object.entries(stats.data.total.roomsBySize).map(([size, count]) => <Distribution key={size} label={`${size} thành viên`} count={count} total={stats.data!.total.totalRooms} />)}</Card>
+      <Card><SectionHeading title="Thống kê theo ngành" />{stats.data.majors.map(major => <View key={major.majorId} style={ui.inset}><Text style={ui.strong}>{major.majorCode} · {major.majorName}</Text><Text style={ui.text}>{major.counts.totalStudents} sinh viên · {major.counts.groups} nhóm · {major.counts.withoutGroup} chưa có nhóm</Text></View>)}</Card></>}
     </LoadState>}
     <Card><SectionHeading title="Xuất Excel Báo cáo" /><Button title="Kiểm tra trước khi xuất" secondary disabled={!f.semester} busy={exportCheck.isFetching} onPress={() => void exportCheck.refetch()} />
       {exportCheck.error && <Text style={ui.error}>{getErrorMessage(exportCheck.error)}</Text>}{exportCheck.data?.warnings.map((warning, i) => <Text key={i} style={ui.notice}>{warning}</Text>)}

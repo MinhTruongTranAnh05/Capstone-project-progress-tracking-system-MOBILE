@@ -14,9 +14,11 @@ import { AccountProfile } from '@/features/profile/presentation/AccountProfile';
 import { getStaffNavigation, getStaffSection, type StaffSection } from '../domain/navigation';
 import { StaffProvider, useStaff } from './StaffContext';
 import { LoadState, SemesterPicker, useStaffAction } from './controls';
-import { staffApi } from '../data/staffApi';
+import { roomStaffApi } from '../data/roomStaffApi';
 import { MonitoringPanel, MajorsPanel, SemestersPanel, AccountsPanel, EligibilityPanel } from './AdminPanels';
-import { GroupsPanel, ScopesPanel, LeaveRequestsPanel } from './CoordinationPanels';
+import { LeaveRequestsPanel } from './LeaveRequestsPanel';
+import { RoomGroupsPanel, RoomCoordinatorOverview } from './RoomGroupsPanel';
+import { RoomTimelinePanel } from './RoomTimelinePanel';
 
 export default function StaffDashboardScreen() {
   const { user } = useAuth();
@@ -31,6 +33,7 @@ function StaffDashboard() {
   const [menu, setMenu] = useState(false);
   const [notifications, setNotifications] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState<string | undefined>();
+  const [roomFilter, setRoomFilter] = useState('ALL');
   const headerAction = useStaffAction();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
@@ -72,16 +75,16 @@ function StaffDashboard() {
           {currentSection === 'semesters' && <SemestersPanel />}
           {currentSection === 'accounts' && <AccountsPanel />}
           {currentSection === 'eligibility' && <EligibilityPanel key={f.semester} />}
-          {currentSection === 'groups' && <GroupsPanel key={f.semester} />}
-          {currentSection === 'group-control' && <GroupsPanel key={f.semester} controls />}
-          {currentSection === 'scopes' && <ScopesPanel key={f.semester} />}
+          {currentSection === 'groups' && (f.admin ? <RoomGroupsPanel key={f.semester} /> : <RoomCoordinatorOverview key={f.semester} onNavigate={filter => { setRoomFilter(filter); navigate('group-control'); }} />)}
+          {currentSection === 'group-control' && <RoomGroupsPanel key={`${f.semester}:${roomFilter}`} controls initialFilter={roomFilter} />}
+          {currentSection === 'timeline' && <RoomTimelinePanel key={f.semester} />}
           {(currentSection === 'leader-leave' || currentSection === 'leave-requests') && <LeaveRequestsPanel key={f.semester} selectedId={selectedRequest} />}
         </LoadState>}
       </ScrollView>
     </View>
     {notifications && <NotificationsPopup onClose={() => setNotifications(false)} onOpenRequest={(requestId, groupId) => {
       setNotifications(false); setSelectedRequest(requestId); navigate(f.admin ? 'leader-leave' : 'leave-requests');
-      if (groupId) headerAction.run(async () => { const group = await staffApi.group(groupId); f.selectSemester(group.semesterCode); });
+      if (groupId) headerAction.run(async () => { const group = await roomStaffApi.room(groupId); f.selectSemester(group.semesterCode); });
     }} />}
     <Modal visible={menu && !wide} transparent animationType="fade" onRequestClose={() => setMenu(false)}><View style={{ flex: 1, flexDirection: 'row', backgroundColor: colors.overlayDark }}><View style={{ width: Math.min(width - 40, 320), paddingTop: insets.top, paddingBottom: insets.bottom, backgroundColor: 'white' }}><TouchableOpacity accessibilityRole="button" accessibilityLabel="Đóng menu" onPress={() => setMenu(false)} style={{ padding: 16, alignSelf: 'flex-end' }}><Ionicons name="close" size={24} /></TouchableOpacity>{sidebar}</View><TouchableOpacity accessibilityRole="button" accessibilityLabel="Đóng menu" style={{ flex: 1 }} onPress={() => setMenu(false)} /></View></Modal>
   </View>;

@@ -176,7 +176,8 @@ test('all Admin and Coordinator portal sections render with server-shaped data',
   const host = ({ children }) => React.createElement('div', null, children);
   const heading = ({ title, subtitle, children, label, value, text }) => React.createElement('div', null, React.Children.toArray([title, subtitle, label, value, text, children]));
   const primitive = new Proxy({ ui: {}, Columns: ({ main, aside }) => React.createElement('div', null, main, aside) }, { get: (target, name) => target[name] ?? heading });
-  const counts = { totalStudents: 3, withGroup: 3, withoutGroup: 0, ineligible: 0, groupsBySize: { 3: 1 }, totalGroups: 1, openGroups: 1, fullGroups: 0, lockedGroups: 0, finalizedGroups: 0, groupsUnderMinimum: 0, openComplaints: 1, pendingApplies: 0, pendingInvites: 0 };
+  const counts = { totalStudents: 3, withGroup: 3, withoutGroup: 0, ineligible: 0, groupsBySize: { 3: 1 }, totalGroups: 1, openGroups: 1, fullGroups: 0, lockedGroups: 0, finalizedGroups: 0, groupsUnderMinimum: 0, openComplaints: 1, pendingApplies: 0, pendingInvites: 0,
+    roomsBySize: { 3: 1 }, roomsByStatus: { OPEN: 1 }, totalRooms: 1, roomsBelowMinimum: 0, emptyRooms: 0, groups: 1, pendingFinalizeRequests: 0 };
   const scope = { id: uid(8), subjectId: uid(3), subjectName: 'Capstone', subjectCode: 'CAP', majorCode: 'SE', majorName: 'Software', phase: 'OPEN', studentCount: 3, groupCount: 1, counts };
   const subject = { id: uid(3), name: 'Capstone', scopes: [scope] };
   const page = content => ({ content, totalPages: 1, totalElements: content.length, last: true, number: 0 });
@@ -201,6 +202,10 @@ test('all Admin and Coordinator portal sections render with server-shaped data',
           const data = type === 'semesters' ? [semester] : type === 'subjects' ? [subject] : type === 'scopes' ? [scope]
             : type === 'majors' ? [{ id: uid(4), code: 'SE', name: 'Software' }]
             : type === 'statistics' ? { total: counts, scopes: [{ ...scope, scopeId: scope.id }] }
+            : type === 'roomStatistics' ? { total: counts, phase: 'FORMING', majors: [] }
+            : type === 'rooms' ? page([{ id: uid(7), code: 'TEST-001', name: 'TEST Room', size: 3, maxSize: 5, status: 'OPEN', members: [], majorName: 'Software' }])
+            : type === 'pendingFinalize' || type === 'roomPlan' ? []
+            : type === 'roomTimeline' ? { ...semester, deadline: semester.defaultDeadline, phase: 'FORMING', rules: { maxGroupSize: 5, defaultMinRoomSize: 3 } }
             : type === 'complaints' ? [{ id: uid(9), fullName: 'TEST Student', studentCode: 'SE000001', status: 'PENDING_MODERATOR', reason: 'TEST', createdAt: '2026-11-05T00:00:00Z' }]
             : type === 'users' ? page([user])
             : type === 'students' || type === 'accounts-roster' || type === 'unassigned' ? page([{ enrollmentId: uid(6), fullName: 'TEST Student', eligibility: 'UNDECIDED', email: 'student@example.test' }])
@@ -217,7 +222,8 @@ test('all Admin and Coordinator portal sections render with server-shaped data',
       const html = renderToStaticMarkup(React.createElement(Screen));
       assert.ok(html.includes(section.label.replaceAll('&', '&amp;')), `${role}/${section.key} must render its heading`);
       assert.ok(!html.includes('Thao tác thành công'), 'Read-only rendering must not claim a completed action');
-      if (section.key === 'groups') assert.ok(html.includes('TEST-001'));
+      if (section.key === 'groups' && role === 'ADMIN') assert.ok(html.includes('TEST-001'));
+      if (section.key === 'groups' && role === 'LECTURER') assert.ok(html.includes('Tiến trình Giai đoạn Học kỳ'));
       if (section.key === 'eligibility') assert.ok(html.includes('TEST Student'));
     }
   }
@@ -281,6 +287,7 @@ test('root guards use explicit role destinations instead of the ambiguous defaul
       '@/core/ui/SafeAreaRoot': { SafeAreaRoot: host },
       '@/contexts/AuthContext': { AuthProvider: host, useAuth: () => ({ user: account, isAuthenticated: !!account, isLoading: false, startupError: null }) },
       '@/contexts/FormationContext': { FormationProvider: host },
+      '@/features/rooms/presentation/RoomContext': { RoomProvider: host },
       '@/components/SessionStatus': { SessionStatus: host },
     });
     const Root = h.load('app/_layout.tsx').default;

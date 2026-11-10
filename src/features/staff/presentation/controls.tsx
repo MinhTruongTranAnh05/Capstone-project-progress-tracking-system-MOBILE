@@ -11,7 +11,7 @@ import { useStaff } from './StaffContext';
 export interface Option { value: string; label: string }
 export interface OptionPage { content: Option[]; totalPages: number }
 export interface FormField {
-  key: string; label: string; required?: boolean; multiline?: boolean; password?: boolean; placeholder?: string; maxLength?: number;
+  key: string; label: string; required?: boolean; multiline?: boolean; password?: boolean; placeholder?: string; maxLength?: number; readOnly?: boolean;
   options?: Option[]; multiple?: boolean; listKey?: string;
   loadOptions?: (q: string, page: number, signal: AbortSignal) => Promise<OptionPage>;
 }
@@ -86,7 +86,7 @@ export function FormDialog({ form, onClose }: { form: FormSpec; onClose: () => v
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 24, gap: 16 }}><Text accessibilityRole="header" style={ui.title}>{form.title}</Text>
           {!!form.description && <Text style={ui.text}>{form.description}</Text>}
           {form.fields?.map(field => field.options || field.loadOptions ? <SelectField key={field.key} field={field} value={values[field.key] ?? ''} onChange={value => setValues(old => ({ ...old, [field.key]: value }))} />
-            : <Field key={field.key} label={field.label + (field.required ? ' *' : '')} value={values[field.key] ?? ''} onChangeText={value => setValues(old => ({ ...old, [field.key]: value }))} multiline={field.multiline} secureTextEntry={field.password} placeholder={field.placeholder} maxLength={field.maxLength} editable={!busy} autoCapitalize="none" />)}
+            : <Field key={field.key} label={field.label + (field.required ? ' *' : '')} value={values[field.key] ?? ''} onChangeText={value => setValues(old => ({ ...old, [field.key]: value }))} multiline={field.multiline} secureTextEntry={field.password} placeholder={field.placeholder} maxLength={field.maxLength} editable={!busy && !field.readOnly} autoCapitalize="none" />)}
           {!!error && <Text accessibilityRole="alert" style={ui.error}>{getErrorMessage(error)}</Text>}
           <Button title={form.submitLabel ?? 'Lưu thay đổi'} tone={form.danger ? 'danger' : undefined} busy={busy} onPress={() => void submit()} />
           <Button title="Hủy" secondary disabled={busy} onPress={onClose} />

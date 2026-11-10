@@ -1,6 +1,5 @@
-import { FormationPage } from '@/components/FormationUI';
-import { CreateGroupContent } from '@/screens/CreateGroupContent';
+import { Redirect } from 'expo-router';
 
 export default function CreateGroupScreen() {
-  return <FormationPage title="Tạo nhóm" back><CreateGroupContent /></FormationPage>;
+  return <Redirect href="/(tabs)" />;
 }

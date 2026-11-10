@@ -17,7 +17,7 @@ export function NotificationsPopup({ onClose, onOpenRequest }: { onClose: () => 
             <Ionicons name="close" size={22} color={colors.textSecondary} />
           </TouchableOpacity>
         </View>
-        <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ padding: 12 }} keyboardShouldPersistTaps="handled">
+        <ScrollView style={{ flexGrow: 0, flexShrink: 1, maxHeight: 480 }} keyboardShouldPersistTaps="handled">
           <NotificationsContent compact onOpenRequest={onOpenRequest} />
         </ScrollView>
       </View>
@@ -27,7 +27,7 @@ export function NotificationsPopup({ onClose, onOpenRequest }: { onClose: () => 
 
 const styles = StyleSheet.create({
   overlay: { flex: 1, alignItems: 'flex-end', backgroundColor: 'rgba(44, 40, 37, 0.15)' },
-  panel: { width: '100%', maxWidth: 440, maxHeight: '100%', flexShrink: 1, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 20, overflow: 'hidden', boxShadow: '0 8px 24px rgba(44, 40, 37, 0.16)' },
+  panel: { width: '100%', maxWidth: 380, maxHeight: '100%', flexShrink: 1, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 24, overflow: 'hidden', boxShadow: '0 25px 50px rgba(0,0,0,0.25)' },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 20, paddingRight: 8, paddingVertical: 6, backgroundColor: colors.background, borderBottomWidth: 1, borderColor: colors.border },
   close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

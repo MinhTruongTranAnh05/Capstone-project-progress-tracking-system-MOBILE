@@ -10,11 +10,11 @@ export const adminPages = [
   { key: 'profile', label: 'Hồ sơ cá nhân', icon: '⚙️', section: 'Cá nhân' },
 ] as const;
 export const moderatorPages = [
-  { key: 'groups', label: 'Điều phối & Nhóm', icon: '👥', section: 'Điều phối & Nhóm' },
-  { key: 'leave-requests', label: 'Khiếu nại rời nhóm', icon: '📨' },
-  { key: 'scopes', label: 'Phạm vi & Thời hạn ngành', icon: '🗓️' },
-  { key: 'group-control', label: 'Điều phối chi tiết nhóm', icon: '🔧' },
-  { key: 'profile', label: 'Hồ sơ cá nhân', icon: '⚙️', section: 'Cá nhân' },
+  { key: 'groups', label: 'Trang Tổng quan', icon: '📊', section: 'Quản lý Học kỳ' },
+  { key: 'group-control', label: 'Danh sách & Điều phối Phòng', icon: '🚪' },
+  { key: 'timeline', label: 'Lịch trình & Giai đoạn', icon: '⏱' },
+  { key: 'leave-requests', label: 'Khiếu nại rời Phòng', icon: '📝' },
+  { key: 'profile', label: 'Hồ sơ cá nhân', icon: '👤', section: 'Cá nhân' },
 ] as const;
 export type StaffSection = (typeof adminPages | typeof moderatorPages)[number]['key'];
 export function getStaffNavigation(role: User['role']) { return role === 'ADMIN' ? adminPages : role === 'LECTURER' ? moderatorPages : []; }

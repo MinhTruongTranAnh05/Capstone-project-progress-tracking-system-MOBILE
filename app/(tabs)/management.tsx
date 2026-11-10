@@ -1,1 +1,2 @@
-export { default } from '@/features/groups/presentation/ManagementScreen';
+import { Redirect } from 'expo-router';
+export default function ManagementRedirect() { return <Redirect href="/(tabs)" />; }

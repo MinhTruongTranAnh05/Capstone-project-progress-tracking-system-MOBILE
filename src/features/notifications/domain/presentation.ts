@@ -12,6 +12,10 @@ const labels: Record<string, { icon: string; label: string }> = {
   LEADER_CHANGED: { icon: '👑', label: 'Thay đổi Trưởng nhóm' },
 };
 
-export function getNotificationPresentation(type: string) {
+export function getNotificationPresentation(type: string, message = '') {
+  if (type === 'ELIGIBILITY_CHANGED') {
+    const text = message.toLowerCase();
+    return { icon: '⚠️', label: ['không đủ', 'chưa đủ', 'ineligible'].some(word => text.includes(word)) ? 'Không đủ điều kiện' : 'Đủ điều kiện' };
+  }
   return labels[type] ?? { icon: '🔔', label: 'Thông báo' };
 }

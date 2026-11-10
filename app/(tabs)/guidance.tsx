@@ -1,2 +1,2 @@
-import { FeatureAvailabilityScreen } from '@/features/capstone/presentation/FeatureAvailabilityScreen';
-export default function GuidanceScreen() { return <FeatureAvailabilityScreen feature="guidance" />; }
+import { Redirect } from 'expo-router';
+export default function GuidanceScreen() { return <Redirect href="/(tabs)" />; }

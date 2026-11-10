@@ -1,2 +1,2 @@
-import { FeatureAvailabilityScreen } from '@/features/capstone/presentation/FeatureAvailabilityScreen';
-export default function TopicSelectionScreen() { return <FeatureAvailabilityScreen feature="selection" />; }
+import { Redirect } from 'expo-router';
+export default function TopicSelectionScreen() { return <Redirect href="/(tabs)" />; }

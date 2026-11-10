@@ -9,7 +9,7 @@ import { SessionStatus } from '@/components/SessionStatus';
 import { SessionError } from '@/services/apiError';
 import { colors } from '@/constants/colors';
 import { requireOptionalNativeModule } from 'expo';
-import { FormationProvider } from '@/contexts/FormationContext';
+import { RoomProvider } from '@/features/rooms/presentation/RoomContext';
 import { canUseStaffSession, canUseStudentFeatures, getSessionDestination } from '@/core/auth/access';
 
 const queryClient = new QueryClient({
@@ -60,10 +60,10 @@ export default function RootLayout() {
     <SafeAreaRoot>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <FormationProvider>
+          <RoomProvider>
           <StatusBar style="dark" />
           <RootNavigator />
-          </FormationProvider>
+          </RoomProvider>
         </AuthProvider>
       </QueryClientProvider>
     </SafeAreaRoot>
